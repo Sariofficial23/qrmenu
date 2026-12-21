@@ -50,7 +50,7 @@ npm run dev                  # http://localhost:3000
 app/[lang]/layout.tsx, page.tsx   root layout per language (html lang, metadata, OG, hreflang, JSON-LD)
 app/api/lead/route.ts             leads → Telegram (+ Supabase); validation, honeypot, rate limit, CORS for the Umra form
 app/api/chat/route.ts             AI consultant → Gemini; limits, validation, lead extraction
-app/sitemap.ts, robots.ts         SEO (preview deployments are noindex)
+app/sitemap.ts, robots.ts         SEO (indexed only in production with NEXT_PUBLIC_SITE_URL set)
 proxy.ts                          "/" → Uzbek; remembers the chosen language (cookie "lang")
 components/sections/*             Hero, Services (bento), Work (portfolio + dialog), Consultant, Calculator,
                                   About, Process, Tech, Faq, Contact

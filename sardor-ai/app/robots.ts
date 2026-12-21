@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/config/site";
+import { indexable, site } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
-  // Preview deployments on Vercel should not be indexed.
-  const isPreview = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production";
   return {
-    rules: isPreview ? { userAgent: "*", disallow: "/" } : { userAgent: "*", allow: "/", disallow: "/api/" },
+    rules: indexable ? { userAgent: "*", allow: "/", disallow: "/api/" } : { userAgent: "*", disallow: "/" },
     sitemap: `${site.url}/sitemap.xml`,
   };
 }

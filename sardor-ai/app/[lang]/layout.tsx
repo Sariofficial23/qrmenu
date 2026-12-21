@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { JetBrains_Mono, Manrope, Unbounded } from "next/font/google";
 import "../globals.css";
-import { site } from "@/config/site";
+import { indexable, site } from "@/config/site";
 import { getDict, htmlLang, isLang, langs, ogLocale, pathFor } from "@/lib/i18n";
 import { Analytics } from "@/components/Analytics";
 
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       images: [{ url: "/og.jpg", width: 1200, height: 630, alt: t.meta.ogAlt }],
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/og.jpg"] },
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: indexable },
     formatDetection: { telephone: false },
   };
 }

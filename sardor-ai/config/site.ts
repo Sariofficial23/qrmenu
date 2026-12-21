@@ -27,3 +27,10 @@ export const analytics = {
   gaId: process.env.NEXT_PUBLIC_GA_ID?.trim() || "",
   metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "",
 };
+
+/**
+ * Search engines index the site only on a Vercel production deployment
+ * with NEXT_PUBLIC_SITE_URL set (the real domain). Test addresses stay hidden.
+ */
+export const indexable =
+  process.env.VERCEL_ENV === "production" && Boolean(process.env.NEXT_PUBLIC_SITE_URL);
