@@ -17,7 +17,7 @@ const PATH = "config/settings.json";
 const TTL = 30_000; // each server instance re-reads at most every 30 s
 let cache: { at: number; value: Settings } | null = null;
 
-export const storageConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+export const storageConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 export async function readSettings(fresh = false): Promise<Settings> {
   if (!storageConfigured()) return {};
