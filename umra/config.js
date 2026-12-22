@@ -7,7 +7,6 @@ window.SITE = {
   instagram: "",                      // ник Instagram без @ (пусто — кнопка скрыта)
   city: { uz: "Toshkent", ru: "Ташкент" },
   firms: 14,                          // сколько лицензированных турфирм
-  metaPixel: "",                      // ID пикселя Meta (только цифры)
   // Куда отправляются заявки: своя функция umra/api/lead.js → бот → Telegram-группа
   leadApi: "/api/lead",
 };
