@@ -58,7 +58,8 @@ export async function POST(req: Request) {
         `🌐 <b>Til / Язык:</b> ${body.lang === "ru" ? "RU" : "UZ"}`,
       ].join("\n"),
     );
-    return r.ok ? json({ ok: true }) : json({ ok: false, error: r.error }, 502);
+    if (r.ok) return json({ ok: true });
+    return forwardUrl ? forwardRaw(forwardUrl, body) : json({ ok: false, error: r.error }, 502);
   }
 
   const parsed = leadSchema.safeParse(body);
@@ -92,7 +93,8 @@ export async function POST(req: Request) {
       source: l.source, lang: l.lang, utm, created_at: new Date().toISOString(),
     }),
   ]);
-  if (!tg.ok) return json({ ok: false, error: tg.error }, 502);
+  // Bot misconfigured (wrong chat, no /start…): don't lose the lead, send it the old way.
+  if (!tg.ok) return forwardUrl ? forwardLead(forwardUrl, l) : json({ ok: false, error: tg.error }, 502);
   return json({ ok: true });
 }
 
