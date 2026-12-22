@@ -1,6 +1,7 @@
 // Тексты сайта: uz — узбекский (по умолчанию), ru — русский. {n} — число турфирм из config.js
 window.I18N = {
   uz: {
+    "privacy.ads": "Reklama tahlili uchun Meta cookies va texnik identifikatorlarni yuborishga roziman. Ixtiyoriy; istalgan payt bekor qilish mumkin.",
     "meta.title": "Umra Consulting — Umra uchun eng ishonchli variantni tanlang",
     "meta.desc": "{n} ta litsenziyali turfirmaning barcha Umra tariflari bitta ofisda. Mijozdan komissiya olmaymiz.",
     "nav.why": "Afzalliklar", "nav.how": "Qanday ishlaymiz", "nav.tariffs": "Tariflar", "nav.faq": "Savol-javob", "nav.contact": "Aloqa",
@@ -99,6 +100,7 @@ window.I18N = {
   },
 
   ru: {
+    "privacy.ads": "Согласен на cookies Meta и передачу технических идентификаторов для рекламной аналитики. Необязательно; можно отключить в любое время.",
     "meta.title": "Umra Consulting — выберите надёжный вариант Умры",
     "meta.desc": "Все тарифы Умры от {n} лицензированных турфирм в одном офисе. Без комиссии для клиента.",
     "nav.why": "Преимущества", "nav.how": "Как работаем", "nav.tariffs": "Тарифы", "nav.faq": "Вопросы", "nav.contact": "Контакты",

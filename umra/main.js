@@ -8,15 +8,7 @@
   try { const v = localStorage.getItem("umra-lang"); if (v === "ru" || v === "uz") lang = v; } catch (e) {}
   const t = (k) => String(T[lang][k] ?? T.uz[k] ?? "").replace(/\{n\}/g, S.firms);
 
-  // Пиксель Meta (если указан в config.js)
-  const track = (ev, data) => { try { window.fbq && window.fbq("track", ev, data); } catch (e) {} };
-  if (/^\d{5,20}$/.test(String(S.metaPixel || ""))) {
-    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0;
-      t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-    window.fbq("init", String(S.metaPixel));
-    window.fbq("track", "PageView");
-  }
+  const analytics = window.UmraAnalytics;
 
   // Контакты
   const tel = "tel:" + String(S.phone).replace(/[^\d+]/g, "");
@@ -29,10 +21,6 @@
   $$("[data-ig-link]").forEach((e) => { if (S.instagram) e.href = "https://instagram.com/" + S.instagram; else e.hidden = true; });
   $$("[data-ig-handle]").forEach((e) => (e.textContent = "@" + S.instagram));
   $("#year").textContent = new Date().getFullYear();
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("[data-phone-link],[data-tg-link]");
-    if (a) track("Contact");
-  });
 
   function applyLang(next) {
     lang = next;
@@ -94,25 +82,36 @@
   const setNote = (cls, key) => { note.className = "form__note " + cls; note.removeAttribute("data-t"); note.textContent = t(key); };
   const TARIFF = { eco: "Эконом", std: "Стандарт", prem: "Премиум", unk: "Не знает" };
 
+  let busy = false, submitted = false, requestId;
+  try { requestId = sessionStorage.getItem('umra-request-id'); } catch (_) {}
+  const newId = () => { requestId = crypto.randomUUID(); try { sessionStorage.setItem('umra-request-id', requestId); } catch (_) {} };
+  if (!requestId) newId();
+  form.addEventListener('input', () => { if (!busy) { newId(); submitted = false; } });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (busy || submitted) return;
     const d = Object.fromEntries(new FormData(form));
     if ((d.phone || "").replace(/\D/g, "").length < 9) { phoneField.classList.add("is-bad"); setNote("err", "f.bad"); form.phone.focus(); return; }
-    const btn = form.querySelector("button"); btn.disabled = true; setNote("", "f.sending");
+    busy = true;
+    const context = analytics?.context() || {consent: false};
+    const btn = form.querySelector("button[type=submit]"); btn.disabled = true; setNote("", "f.sending");
+    let timer;
     try {
-      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 15000);
+      const ctrl = new AbortController(); timer = setTimeout(() => ctrl.abort(), 60000);
       const res = await fetch(S.leadApi, {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
-        body: JSON.stringify({ site: "umra", name: d.name, phone: d.phone, tariff: TARIFF[d.tariff] || "—", lang, website: d.website }),
+        body: JSON.stringify({ request_id: requestId, analytics: context, site: "umra", name: d.name, phone: d.phone, tariff: TARIFF[d.tariff] || "—", lang, website: d.website }),
       });
       clearTimeout(timer);
-      if (!res.ok) throw new Error(res.status);
+      const result = await res.json();
+      if (!res.ok || result.ok !== true || result.saved !== true || !/^[0-9a-f-]{36}$/.test(result.event_id || '')) throw new Error('not_saved');
+      submitted = true;
       form.reset(); form.querySelector('input[value="std"]').checked = true;
-      track("Lead", { content_name: d.tariff });
+      analytics?.lead(result, context.consent);
       setNote("ok", "f.ok");
     } catch (err) {
       setNote("err", "f.fail");
       const a = document.createElement("a"); a.href = tel; a.textContent = S.phone; note.append(a);
-    } finally { btn.disabled = false; }
+    } finally { clearTimeout(timer); busy = false; btn.disabled = false; }
   });
 })();
