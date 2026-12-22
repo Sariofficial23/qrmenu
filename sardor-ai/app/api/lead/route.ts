@@ -39,9 +39,12 @@ export async function POST(req: Request) {
   }
   if (typeof body.website === "string" && body.website) return json({ ok: true }); // honeypot: pretend success
 
-  if (!telegramConfigured()) return json({ ok: false, error: "not_configured" }, 503);
+  const forwardUrl = process.env.LEAD_FORWARD_URL;
+  const tgReady = await telegramConfigured();
+  if (!tgReady && !forwardUrl) return json({ ok: false, error: "not_configured" }, 503);
 
   // Legacy Umra Consulting form (kept so switching the domain to this app doesn't break it).
+  if (body.site === "umra" && !tgReady && forwardUrl) return forwardRaw(forwardUrl, body);
   if (body.site === "umra") {
     const phone = String(body.phone ?? "").trim().slice(0, 25);
     if (phoneDigits(phone).length < 9) return json({ ok: false, error: "phone" }, 400);
@@ -59,6 +62,7 @@ export async function POST(req: Request) {
   }
 
   const parsed = leadSchema.safeParse(body);
+  if (parsed.success && !tgReady && forwardUrl) return forwardLead(forwardUrl, parsed.data);
   if (!parsed.success) {
     const fields = [...new Set(parsed.error.issues.map((i) => String(i.path[0] ?? "")))];
     return json({ ok: false, error: "validation", fields }, 400);
@@ -90,4 +94,39 @@ export async function POST(req: Request) {
   ]);
   if (!tg.ok) return json({ ok: false, error: tg.error }, 502);
   return json({ ok: true });
+}
+
+// Interim mode: no Telegram token on this project yet, so hand the lead to the old site's /api/lead,
+// which already delivers to the same Telegram group. Its format only carries name, phone, service and lang.
+const OLD_SERVICE: Record<string, string> = {
+  bots: "bot", miniapps: "bot", web: "site", mobile: "site",
+  ai: "auto", crm: "auto", restaurant: "auto", video: "auto", voice: "auto", other: "other",
+};
+
+async function forwardRaw(url: string, payload: Record<string, unknown>) {
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      signal: AbortSignal.timeout(12_000),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      console.error("lead forward", r.status, await r.text().catch(() => ""));
+      return json({ ok: false, error: "telegram" }, 502);
+    }
+    return json({ ok: true });
+  } catch (err) {
+    console.error("lead forward failed", err);
+    return json({ ok: false, error: "telegram" }, 502);
+  }
+}
+
+function forwardLead(url: string, l: { name: string; phone: string; service?: string; lang: string }) {
+  return forwardRaw(url, {
+    name: `${l.name} (SARDOR.AI)`.slice(0, 80),
+    phone: l.phone,
+    service: OLD_SERVICE[l.service ?? "other"] ?? "other",
+    lang: l.lang === "ru" ? "ru" : "uz",
+  });
 }

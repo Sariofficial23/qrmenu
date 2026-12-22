@@ -89,6 +89,15 @@ create table public.leads (
 alter table public.leads enable row level security; -- no public policies: only the service key can write
 ```
 
+## Admin panel (`/admin`)
+
+Lets the owner enter the Telegram bot token, chat id and the Gemini key without touching Vercel settings.
+- Password: env `ADMIN_PASSWORD` (8+ characters). Login is rate limited; session is an httpOnly cookie for 7 days.
+- Storage: a **private** Vercel Blob store connected to the project (`BLOB_READ_WRITE_TOKEN` is added automatically).
+  Values saved in the panel take priority over `TELEGRAM_*` / `GEMINI_API_KEY` env variables.
+- Buttons: **Найти чаты** lists chats the bot has seen (to get the chat id), **Отправить тест** sends a test message.
+- Until a token is saved, leads can be forwarded to the old site's endpoint via `LEAD_FORWARD_URL` (name, phone, service, language only).
+
 ## Performance & accessibility
 - Hero photo via `next/image` (AVIF/WebP, responsive sizes, preloaded); others lazy-loaded with blur placeholders.
 - 3D particles are loaded with `next/dynamic` after the page is idle, and skipped with `prefers-reduced-motion`,

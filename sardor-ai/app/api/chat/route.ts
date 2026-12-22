@@ -3,6 +3,7 @@ import { z } from "zod";
 import { chatLeadSchema } from "@/lib/lead-schema";
 import { LEAD_END, LEAD_START, systemPrompt } from "@/lib/ai/prompt";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
+import { geminiKey } from "@/lib/server/settings";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -18,13 +19,13 @@ const bodySchema = z.object({
 let day = "";
 let dayCount = 0;
 
-export function GET() {
+export async function GET() {
   // Lets the client know up front whether to show the chat or the form fallback.
-  return NextResponse.json({ configured: Boolean(process.env.GEMINI_API_KEY) });
+  return NextResponse.json({ configured: Boolean(await geminiKey()) });
 }
 
 export async function POST(req: Request) {
-  const key = process.env.GEMINI_API_KEY;
+  const key = await geminiKey();
   if (!key) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
 
   const ip = clientIp(req);

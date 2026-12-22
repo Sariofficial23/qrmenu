@@ -1,13 +1,15 @@
 /** Sends an HTML message to the owner's Telegram chat. Token and chat id stay on the server. */
 export const escapeHtml = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
-export function telegramConfigured() {
-  return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
+import { telegramConfig } from "./settings";
+
+/** Bot token + chat id from the admin panel (/admin) or env. */
+export async function telegramConfigured() {
+  return (await telegramConfig()).ok;
 }
 
 export async function sendTelegram(html: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const { token, chatId } = await telegramConfig();
   if (!token || !chatId) return { ok: false as const, error: "not_configured" as const };
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
