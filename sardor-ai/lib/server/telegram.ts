@@ -19,8 +19,13 @@ export async function sendTelegram(html: string) {
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) {
-      console.error("telegram error", r.status, (await r.text()).slice(0, 300));
-      return { ok: false as const, error: "telegram" as const };
+      const body = (await r.text()).slice(0, 300);
+      console.error("telegram error", r.status, body);
+      let detail = "";
+      try {
+        detail = String((JSON.parse(body) as { description?: string }).description ?? "");
+      } catch {}
+      return { ok: false as const, error: "telegram" as const, detail };
     }
     return { ok: true as const };
   } catch (e) {

@@ -31,6 +31,21 @@ const FIELD_ERR: Record<string, string> = {
   geminiApiKey: "Ключ Gemini выглядит неверно.",
 };
 
+// Telegram's own error text → what to do about it.
+function tgHint(detail: string) {
+  const d = detail.toLowerCase();
+  if (d.includes("can't initiate conversation") || d.includes("bot can't send messages to bots"))
+    return "Бот не может написать первым. Откройте своего бота в Telegram и нажмите «Start» (/start), затем снова «Отправить тест». Или укажите Chat ID группы, в которую добавлен бот.";
+  if (d.includes("chat not found"))
+    return "Чат не найден. Проверьте Chat ID: для групп он начинается с «-» (часто «-100…»). Нажмите «Найти чаты», чтобы выбрать из списка.";
+  if (d.includes("bot was kicked") || d.includes("not a member") || d.includes("bot is not a member"))
+    return "Бота нет в этой группе. Добавьте бота в группу и повторите.";
+  if (d.includes("blocked by the user")) return "Вы заблокировали бота. Разблокируйте его в Telegram и нажмите «Start».";
+  if (d.includes("unauthorized")) return "Неверный токен бота. Скопируйте его заново в @BotFather.";
+  if (d.includes("upgraded to a supergroup")) return "Группа стала супергруппой, у неё новый Chat ID. Нажмите «Найти чаты» и выберите её снова.";
+  return detail ? `Telegram ответил: ${detail}` : "";
+}
+
 async function api(url: string, init?: RequestInit) {
   const r = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
   const j = await r.json().catch(() => ({ ok: false, error: "network" }));
@@ -144,7 +159,7 @@ function Settings({ onLogout }: { onLogout: () => void }) {
     setNote(null);
     const j = await api("/api/admin/telegram", { method: "POST", body: JSON.stringify({ action }) });
     setBusy(null);
-    if (!j.ok) return setNote({ kind: "err", text: ERR[j.error ?? ""] ?? "Ошибка." });
+    if (!j.ok) return setNote({ kind: "err", text: tgHint(String(j.detail ?? "")) || ERR[j.error ?? ""] || "Ошибка." });
     if (action === "test") setNote({ kind: "ok", text: "Тестовое сообщение отправлено. Проверьте Telegram." });
     else {
       const list = (j.chats as { id: string; title: string; type: string }[]) ?? [];
@@ -179,7 +194,7 @@ function Settings({ onLogout }: { onLogout: () => void }) {
 
         <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-muted">
           <li>В Telegram откройте @BotFather → /newbot (или /mybots для существующего) и скопируйте токен.</li>
-          <li>Добавьте бота в группу, куда должны приходить заявки, и напишите там любое сообщение.</li>
+          <li>Добавьте бота в группу, куда должны приходить заявки, и напишите там любое сообщение. Если заявки нужны в личку, откройте бота и нажмите «Start».</li>
           <li>Вставьте токен, сохраните, нажмите «Найти чаты» и выберите группу.</li>
           <li>Сохраните ещё раз и нажмите «Отправить тест».</li>
         </ol>
