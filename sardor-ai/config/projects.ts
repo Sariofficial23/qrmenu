@@ -19,7 +19,7 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  { id: "yukzor", name: "YUKZOR", demo: "logistics", cover: null, url: null, status: "demo",
+  { id: "yukzor", name: "YUKZOR", demo: "logistics", cover: null, url: "https://yukzor.uz", status: "live",
     tech: ["React 19", "TypeScript", "Vite", "MapLibre GL", "Three.js", "Zustand", "Capacitor (Android)"] },
   { id: "saudiyaga", name: "Saudiyaga.uz", demo: "flights", cover: null, url: null, status: "dev",
     tech: ["Next.js", "FastAPI", "PostgreSQL", "Gemini API", "Telegram Bot", "Docker"] },

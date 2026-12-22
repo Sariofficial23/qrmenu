@@ -113,7 +113,7 @@ export const uz = {
         category: "Logistika platformasi",
         summary: "Yuk egalari, haydovchilar va dispetcherlarni bitta platformada birlashtiradi.",
         description:
-          "Yuk tashish jarayonini boshidan oxirigacha boshqarish uchun platforma: yuk e’lonlari, haydovchi ilovasi, kompaniya kabineti, dispetcherlik paneli va admin. Hozirda mijoz uchun interaktiv demo sifatida tayyorlangan.",
+          "Yuk tashish jarayonini boshidan oxirigacha boshqarish uchun platforma: yuk e’lonlari, haydovchi ilovasi, kompaniya kabineti, dispetcherlik paneli va admin. Sayt ishlamoqda: yukzor.uz.",
         features: ["Haydovchi uchun mobil ilova", "Kompaniya kabineti va rollar", "Xarita va yo‘nalishlar", "Dispetcher va admin panellari"],
         screens: ["Yuklar xaritasi", "Haydovchi ilovasi", "Dispetcher paneli"],
       },

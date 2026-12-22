@@ -114,7 +114,7 @@ export const en: Dict = {
         category: "Logistics platform",
         summary: "Brings shippers, drivers and dispatchers together on one platform.",
         description:
-          "A platform to run freight end to end: load listings, a driver app, a company workspace, a dispatch panel and admin. Currently prepared as an interactive demo for the client.",
+          "A platform to run freight end to end: load listings, a driver app, a company workspace, a dispatch panel and admin. Live at yukzor.uz.",
         features: ["Driver mobile app", "Company workspace with roles", "Map and routes", "Dispatcher and admin panels"],
         screens: ["Load map", "Driver app", "Dispatch panel"],
       },
